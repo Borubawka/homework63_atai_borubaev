@@ -1,5 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView
+from .forms import PostForm
 from .models import Post
 
 class HomeView(ListView):
@@ -15,11 +17,9 @@ class PostDetailView(DetailView):
 
 class PostCreateView(LoginRequiredMixin, CreateView):
     model = Post
+    form_class = PostForm
     template_name = "posts/post_form.html"
-    fields = (
-        "image",
-        "description",
-    )
+    success_url = reverse_lazy("home")
 
     def form_valid(self, form):
         form.instance.author = self.request.user

@@ -27,6 +27,8 @@ class RegisterView(CreateView):
         return context
 
     def post(self, request, *args, **kwargs):
+        self.object = None
+
         form = RegisterForm(request.POST)
         profile_form = ProfileRegisterForm(
             request.POST,

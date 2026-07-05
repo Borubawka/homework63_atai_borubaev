@@ -37,4 +37,4 @@ class Post(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.author.username} - {self.created_at:%d.%m.%Y %H:%M}"
+        return f"Публикация {self.author.username}"
