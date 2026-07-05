@@ -84,9 +84,46 @@
 
                     <div class="mt-3">
 
-                        <a href="{% url 'profile_edit' %}" class="btn btn-warning">
+                        <a href="{% url 'profile_edit' %}"
+                           class="btn btn-warning">
                             Редактировать профиль
                         </a>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="mt-3">
+
+                        {% if is_following %}
+
+                            <form method="post"
+                                  action="{% url 'unfollow' profile_user.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Отписаться
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <form method="post"
+                                  action="{% url 'follow' profile_user.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Подписаться
+                                </button>
+
+                            </form>
+
+                        {% endif %}
 
                     </div>
 

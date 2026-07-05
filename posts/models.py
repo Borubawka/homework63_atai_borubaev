@@ -68,3 +68,34 @@ class Comment(models.Model):
 
     def __str__(self):
         return self.text[:20]
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="following",
+        verbose_name="Подписчик",
+    )
+    following = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="followers",
+        verbose_name="Пользователь",
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Дата подписки",
+    )
+
+    class Meta:
+        verbose_name = "Подписка"
+        verbose_name_plural = "Подписки"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("follower", "following"),
+                name="unique_follow",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.follower} → {self.following}"

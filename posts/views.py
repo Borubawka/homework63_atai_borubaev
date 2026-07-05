@@ -1,15 +1,28 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView
 from .forms import CommentForm, PostForm
-from .models import Post
+from .models import Follow, Post
 
-class HomeView(ListView):
+class HomeView(LoginRequiredMixin, ListView):
     model = Post
     template_name = "posts/home.html"
     context_object_name = "posts"
-    ordering = ["-created_at"]
+
+    def get_queryset(self):
+        following = Follow.objects.filter(
+            follower=self.request.user
+        ).values_list(
+            "following_id",
+            flat=True,
+        )
+
+        return Post.objects.filter(
+            Q(author=self.request.user)
+            | Q(author__in=following)
+        ).order_by("-created_at")
 
 class PostDetailView(DetailView):
     model = Post
@@ -39,7 +52,10 @@ class PostDetailView(DetailView):
             self.object.comments_count += 1
             self.object.save()
 
-        return redirect("post_detail", pk=self.object.pk)
+        return redirect(
+            "post_detail",
+            pk=self.object.pk,
+        )
 
 class PostCreateView(LoginRequiredMixin, CreateView):
     model = Post

@@ -2,9 +2,10 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db.models import Q
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView, View
+from posts.models import Follow
 from .forms import (
     ProfileForm,
     ProfileRegisterForm,
@@ -77,10 +78,67 @@ class ProfileView(LoginRequiredMixin, DetailView):
     def get_object(self):
         return self.request.user
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["is_following"] = False
+        return context
+
 class UserProfileView(LoginRequiredMixin, DetailView):
     model = User
     template_name = "accounts/profile.html"
     context_object_name = "profile_user"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["is_following"] = Follow.objects.filter(
+            follower=self.request.user,
+            following=self.object,
+        ).exists()
+
+        return context
+
+class FollowView(LoginRequiredMixin, View):
+
+    def post(self, request, pk):
+        following = get_object_or_404(User, pk=pk)
+
+        if following != request.user:
+
+            follow, created = Follow.objects.get_or_create(
+                follower=request.user,
+                following=following,
+            )
+
+            if created:
+                request.user.profile.following_count += 1
+                request.user.profile.save()
+
+                following.profile.followers_count += 1
+                following.profile.save()
+
+        return redirect("user_profile", pk=pk)
+
+class UnfollowView(LoginRequiredMixin, View):
+
+    def post(self, request, pk):
+        following = get_object_or_404(User, pk=pk)
+
+        follow = Follow.objects.filter(
+            follower=request.user,
+            following=following,
+        )
+
+        if follow.exists():
+            follow.delete()
+
+            request.user.profile.following_count -= 1
+            request.user.profile.save()
+
+            following.profile.followers_count -= 1
+            following.profile.save()
+
+        return redirect("user_profile", pk=pk)
 
 class UserSearchView(LoginRequiredMixin, ListView):
     model = User

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Comment, Post
+from .models import Comment, Follow, Post
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
@@ -30,4 +30,19 @@ class CommentAdmin(admin.ModelAdmin):
     search_fields = (
         "author__username",
         "text",
+    )
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display = (
+        "follower",
+        "following",
+        "created_at",
+    )
+    list_filter = (
+        "created_at",
+    )
+    search_fields = (
+        "follower__username",
+        "following__username",
     )
