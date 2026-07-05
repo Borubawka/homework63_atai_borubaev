@@ -1,10 +1,10 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DetailView, ListView, View
 from .forms import CommentForm, PostForm
-from .models import Follow, Post
+from .models import Follow, Like, Post
 
 class HomeView(LoginRequiredMixin, ListView):
     model = Post
@@ -33,6 +33,12 @@ class PostDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["comments"] = self.object.comments.all()
         context["form"] = CommentForm()
+
+        context["is_liked"] = Like.objects.filter(
+            user=self.request.user,
+            post=self.object,
+        ).exists()
+
         return context
 
     def post(self, request, *args, **kwargs):
@@ -66,3 +72,43 @@ class PostCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         form.instance.author = self.request.user
         return super().form_valid(form)
+
+class LikeView(LoginRequiredMixin, View):
+
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+
+        like, created = Like.objects.get_or_create(
+            user=request.user,
+            post=post,
+        )
+
+        if created:
+            post.likes_count += 1
+            post.save()
+
+        return redirect(
+            "post_detail",
+            pk=pk,
+        )
+
+class UnlikeView(LoginRequiredMixin, View):
+
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+
+        like = Like.objects.filter(
+            user=request.user,
+            post=post,
+        )
+
+        if like.exists():
+            like.delete()
+
+            post.likes_count -= 1
+            post.save()
+
+        return redirect(
+            "post_detail",
+            pk=pk,
+        )

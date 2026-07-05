@@ -44,6 +44,44 @@
 
                 </div>
 
+                {% if user.is_authenticated %}
+
+                    <div class="mt-3">
+
+                        {% if is_liked %}
+
+                            <form method="post"
+                                  action="{% url 'unlike' post.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Убрать лайк
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <form method="post"
+                                  action="{% url 'like' post.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Лайк
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
             </div>
 
         </div>
@@ -66,7 +104,8 @@
 
                             {{ form.as_p }}
 
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit"
+                                    class="btn btn-primary">
                                 Отправить комментарий
                             </button>
 

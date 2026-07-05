@@ -99,3 +99,34 @@ class Follow(models.Model):
 
     def __str__(self):
         return f"{self.follower} → {self.following}"
+
+class Like(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="likes",
+        verbose_name="Пользователь",
+    )
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="likes",
+        verbose_name="Публикация",
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Дата лайка",
+    )
+
+    class Meta:
+        verbose_name = "Лайк"
+        verbose_name_plural = "Лайки"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "post"),
+                name="unique_like",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.post.id}"
