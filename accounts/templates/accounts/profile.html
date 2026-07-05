@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}
+    Профиль
+{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card">
+
+            <div class="card-header">
+                <h3 class="mb-0">Профиль пользователя</h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="text-center mb-4">
+
+                    {% if profile_user.profile.avatar %}
+                        <img src="{{ profile_user.profile.avatar.url }}"
+                             alt="Аватар"
+                             class="img-fluid rounded-circle"
+                             width="180">
+                    {% else %}
+                        <div class="alert alert-secondary">
+                            Аватар отсутствует
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <table class="table">
+
+                    <tr>
+                        <th>Логин</th>
+                        <td>{{ profile_user.username }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Имя</th>
+                        <td>{{ profile_user.first_name|default:"Не указано" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ profile_user.email }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Информация</th>
+                        <td>{{ profile_user.profile.about|default:"Не указана" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Телефон</th>
+                        <td>{{ profile_user.profile.phone|default:"Не указан" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Пол</th>
+                        <td>{{ profile_user.profile.get_gender_display|default:"Не указан" }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Публикаций</th>
+                        <td>{{ profile_user.profile.publications_count }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Подписчиков</th>
+                        <td>{{ profile_user.profile.followers_count }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Подписок</th>
+                        <td>{{ profile_user.profile.following_count }}</td>
+                    </tr>
+
+                </table>
+
+                <div class="mt-3">
+
+                    <a href="{% url 'profile_edit' %}" class="btn btn-warning">
+                        Редактировать профиль
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

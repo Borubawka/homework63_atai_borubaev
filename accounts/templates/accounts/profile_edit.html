@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}
+    Редактирование профиля
+{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-6">
+
+        <div class="card">
+
+            <div class="card-header">
+                <h3 class="mb-0">Редактирование профиля</h3>
+            </div>
+
+            <div class="card-body">
+
+                <form method="post" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    <h5>Основная информация</h5>
+
+                    {{ form.as_p }}
+
+                    <hr>
+
+                    <h5>Профиль</h5>
+
+                    {{ profile_form.as_p }}
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-success">
+                            Сохранить изменения
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="card-footer text-center">
+
+                <a href="{% url 'profile' %}" class="btn btn-secondary">
+                    Вернуться в профиль
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
