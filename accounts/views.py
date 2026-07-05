@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from .forms import (
     ProfileForm,
     ProfileRegisterForm,
@@ -76,6 +77,27 @@ class ProfileView(LoginRequiredMixin, DetailView):
     def get_object(self):
         return self.request.user
 
+class UserProfileView(LoginRequiredMixin, DetailView):
+    model = User
+    template_name = "accounts/profile.html"
+    context_object_name = "profile_user"
+
+class UserSearchView(LoginRequiredMixin, ListView):
+    model = User
+    template_name = "accounts/user_search.html"
+    context_object_name = "users"
+
+    def get_queryset(self):
+        query = self.request.GET.get("q")
+
+        if not query:
+            return User.objects.none()
+
+        return User.objects.filter(
+            Q(username__icontains=query)
+            | Q(first_name__icontains=query)
+        )
+
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     model = User
     form_class = UserForm
@@ -89,7 +111,9 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         context = super().get_context_data(**kwargs)
 
         if "profile_form" not in context:
-            context["profile_form"] = ProfileForm(instance=self.request.user.profile)
+            context["profile_form"] = ProfileForm(
+                instance=self.request.user.profile
+            )
 
         return context
 

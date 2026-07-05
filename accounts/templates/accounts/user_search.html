@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}
+    Поиск пользователей
+{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">
+    Результаты поиска
+</h2>
+
+{% if users %}
+
+    <div class="row">
+
+        {% for profile_user in users %}
+
+            <div class="col-md-6 col-lg-4 mb-4">
+
+                <div class="card h-100">
+
+                    <div class="card-body text-center">
+
+                        {% if profile_user.profile.avatar %}
+
+                            <img src="{{ profile_user.profile.avatar.url }}"
+                                 class="rounded-circle mb-3"
+                                 width="120"
+                                 height="120"
+                                 alt="Аватар">
+
+                        {% endif %}
+
+                        <h5 class="card-title">
+                            {{ profile_user.first_name|default:profile_user.username }}
+                        </h5>
+
+                        <p class="mb-0">
+                            <a href="{% url 'user_profile' profile_user.pk %}"
+                               class="text-decoration-none">
+                                @{{ profile_user.username }}
+                            </a>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="alert alert-info">
+        Пользователи не найдены.
+    </div>
+
+{% endif %}
+
+{% endblock %}

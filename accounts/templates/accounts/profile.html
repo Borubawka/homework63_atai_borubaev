@@ -80,15 +80,57 @@
 
                 </table>
 
-                <div class="mt-3">
+                {% if request.user == profile_user %}
 
-                    <a href="{% url 'profile_edit' %}" class="btn btn-warning">
-                        Редактировать профиль
-                    </a>
+                    <div class="mt-3">
+
+                        <a href="{% url 'profile_edit' %}" class="btn btn-warning">
+                            Редактировать профиль
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+
+            <h4 class="mb-3">
+                Публикации
+            </h4>
+
+            {% if profile_user.posts.all %}
+
+                <div class="row">
+
+                    {% for post in profile_user.posts.all %}
+
+                        <div class="col-md-4 mb-4">
+
+                            <a href="{% url 'post_detail' post.pk %}">
+
+                                <img src="{{ post.image.url }}"
+                                     class="img-fluid rounded"
+                                     alt="{{ post.description }}">
+
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
 
                 </div>
 
-            </div>
+            {% else %}
+
+                <div class="alert alert-info">
+                    У пользователя пока нет публикаций.
+                </div>
+
+            {% endif %}
 
         </div>
 

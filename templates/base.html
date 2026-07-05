@@ -14,11 +14,33 @@
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
     <div class="container">
 
         <a class="navbar-brand" href="{% url 'home' %}">
             Instagram
         </a>
+
+        {% if user.is_authenticated %}
+
+            <form class="d-flex mx-auto"
+                  method="get"
+                  action="{% url 'user_search' %}">
+
+                <input
+                        class="form-control me-2"
+                        type="search"
+                        name="q"
+                        placeholder="Поиск пользователей">
+
+                <button class="btn btn-outline-light"
+                        type="submit">
+                    Найти
+                </button>
+
+            </form>
+
+        {% endif %}
 
         <div class="navbar-nav ms-auto align-items-center">
 
@@ -32,11 +54,18 @@
                     Добавить публикацию
                 </a>
 
-                <form action="{% url 'logout' %}" method="post" class="m-0">
+                <form action="{% url 'logout' %}"
+                      method="post"
+                      class="m-0">
+
                     {% csrf_token %}
-                    <button type="submit" class="nav-link btn btn-link text-decoration-none p-0">
+
+                    <button
+                            type="submit"
+                            class="nav-link btn btn-link text-decoration-none p-0">
                         Выйти
                     </button>
+
                 </form>
 
             {% else %}
@@ -54,6 +83,7 @@
         </div>
 
     </div>
+
 </nav>
 
 <div class="container mt-4">
