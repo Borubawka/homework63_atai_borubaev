@@ -36,6 +36,7 @@ INSTALLED_APPS = [
 
     'accounts',
     'posts',
+    'api_v2',
 ]
 
 
