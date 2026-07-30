@@ -1,5 +1,8 @@
 from rest_framework import permissions, status, viewsets
-from rest_framework.authentication import TokenAuthentication
+from rest_framework.authentication import (
+    SessionAuthentication,
+    TokenAuthentication,
+)
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -11,7 +14,10 @@ from .serializers import PostSerializer
 class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.all()
     serializer_class = PostSerializer
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [
+        SessionAuthentication,
+        TokenAuthentication,
+    ]
 
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:
@@ -49,7 +55,10 @@ class PostViewSet(viewsets.ModelViewSet):
             post.save(update_fields=["likes_count"])
 
         return Response(
-            {"likes": post.likes_count},
+            {
+                "liked": True,
+                "likes_count": post.likes_count,
+            },
             status=status.HTTP_200_OK,
         )
 
@@ -71,6 +80,9 @@ class PostViewSet(viewsets.ModelViewSet):
             post.save(update_fields=["likes_count"])
 
         return Response(
-            {"likes": post.likes_count},
+            {
+                "liked": False,
+                "likes_count": post.likes_count,
+            },
             status=status.HTTP_200_OK,
         )
